@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>KampüsKitap – Kayıt</title>
+<style>
+  :root {
+    --bg: #f3f5f8;
+    --card: #ffffff;
+    --text: #1d2330;
+    --muted: #5b6475;
+    --line: #d9dee7;
+    --brand: #2f5fd0;
+    --brand-dark: #2349a6;
+    --brand-soft: #e7eefc;
+    --ok: #1f8a4c;
+    --ok-bg: #e8f6ee;
+    --info-bg: #f1f4fb;
+    --err: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.5; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 760px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+  .logo { width: 34px; height: 34px; border-radius: 8px; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  .brand { font-weight: 700; font-size: 19px; }
+  .brand small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .sample { background: #fff8e1; border: 1px solid #f0d58a; border-radius: 8px; padding: 12px 14px; margin: 0 0 18px; font-size: 15px; }
+  .sample code { font-family: Consolas, monospace; font-size: 15px; background: #fff; padding: 1px 5px; border-radius: 4px; border: 1px solid #eadca8; }
+  label.f { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 5px; }
+  input[type=text], input[type=email], input[type=password], select, textarea {
+    width: 100%; padding: 10px 12px; font-size: 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); font-family: inherit; }
+  textarea { min-height: 90px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: var(--brand); }
+  .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin-top: 16px; cursor: pointer; }
+  .check input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+  .err { color: var(--err); font-size: 14px; margin-top: 8px; min-height: 1em; }
+  button.main { margin-top: 20px; width: 100%; padding: 12px; font-size: 16px; font-weight: 600; color: #fff; background: var(--brand);
+           border: 0; border-radius: 8px; cursor: pointer; }
+  button.main:hover:not(:disabled) { background: var(--brand-dark); }
+  button.main:disabled { background: #9aa6bf; cursor: not-allowed; }
+  .hidden { display: none !important; }
+  .checking { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px 0; color: var(--muted); }
+  .spinner { width: 38px; height: 38px; border: 4px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* Gömülü doğrulama kutusu (markasız) */
+  .hv { margin-top: 18px; width: 100%; max-width: 320px; min-height: 66px; display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; padding: 10px 12px; background: #fafafa; border: 1px solid #d6d6d6; border-radius: 4px;
+        font-family: "Segoe UI", system-ui, Arial, sans-serif; color: #232323; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .hv-left { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .hv-icon { width: 28px; height: 28px; flex: none; position: relative; }
+  .hv-spin { position: absolute; inset: 2px; border: 3px solid #d9d9d9; border-top-color: #4a7bd6; border-radius: 50%; animation: spin .8s linear infinite; }
+  .hv-ok { position: absolute; inset: 0; transform: scale(.4); opacity: 0; transition: transform .25s ease-out, opacity .25s; }
+  .hv.done .hv-spin { display: none; }
+  .hv.done .hv-ok { transform: scale(1); opacity: 1; }
+  .hv.idle .hv-spin { animation: none; border-top-color: #d9d9d9; }
+  .hv-right { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 9.5px; line-height: 1.15; color: #666; text-align: center; }
+  .hv-right svg { width: 22px; height: 22px; }
+  .hv-right b { font-weight: 600; color: #444; font-size: 10px; }
+  .status { display: flex; gap: 12px; align-items: flex-start; background: var(--ok-bg); border: 1px solid #b7e1c7; border-radius: 10px; padding: 14px 16px; margin-bottom: 18px; }
+  .status .tick { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--ok); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  .infobox { background: var(--info-bg); border: 1px solid #cdd7ef; border-radius: 10px; padding: 16px 18px; }
+  .infobox h2 { font-size: 17px; }
+  .infobox p { margin: 0; }
+  .wait { text-align: center; margin-top: 10px; }
+  .consent ul { padding-left: 20px; margin: 0 0 12px; }
+  .consent li { margin-bottom: 6px; }
+  footer { max-width: 760px; margin: 0 auto; padding: 0 16px 24px; color: var(--muted); font-size: 13px; text-align: center; }
+  .testbox { margin-top: 16px; padding: 12px; border: 1px dashed var(--err); border-radius: 8px; font-family: Consolas, monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+
+  /* Anket */
+  .progress { height: 6px; background: var(--line); border-radius: 3px; margin: 0 0 6px; overflow: hidden; }
+  .progress > div { height: 100%; background: var(--brand); transition: width .3s; }
+  .step-label { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .q { padding: 14px 0; border-top: 1px solid var(--line); }
+  .q:first-of-type { border-top: 0; }
+  .q.missing .qt { color: var(--err); }
+  .qt { font-weight: 600; margin-bottom: 8px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opts label { position: relative; cursor: pointer; }
+  .opts input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .opts span { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 15px; user-select: none; }
+  .opts input:checked + span { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .opts input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .likert .opts { flex-wrap: nowrap; gap: 6px; }
+  .likert .opts label { flex: 1; }
+  .likert .opts span { display: block; text-align: center; padding: 8px 0; border-radius: 8px; }
+  .scale-legend { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); background: var(--brand-soft); border-radius: 8px; padding: 8px 12px; margin-bottom: 4px; }
+  .cbx label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; cursor: pointer; }
+  .cbx input { width: 18px; height: 18px; margin-top: 3px; flex: none; }
+  @media (max-width: 480px) { .card { padding: 18px; } h1 { font-size: 20px; } .opts span { padding: 8px 12px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="logo" aria-hidden="true">K</div>
+    <div class="brand">KampüsKitap<small>Öğrenciler arası ikinci el kitap pazarı</small></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- 1. Bilgilendirme ve onam -->
+  <section id="s-consent" class="card consent">
+    <h1>Araştırmaya hoş geldiniz</h1>
+    <p>Bu çalışma, web sitelerindeki bir kullanıcı arayüzü hakkındaki görüşlerinizi öğrenmek amacıyla yürütülen bir üniversite araştırmasıdır. Yaklaşık <b>5 dakika</b> sürer.</p>
+    <ul>
+      <li><b>KampüsKitap kurgusal bir sitedir.</b> Gerçek bir hesap oluşturulmaz; ekrandaki işlemler araştırma için hazırlanmış bir simülasyondur.</li>
+      <li>Kayıt formunda <b>kendi bilgilerinizi girmeyeceksiniz</b>; size örnek bilgiler verilecektir. Kayıt formuna yazdıklarınız hiçbir yere gönderilmez.</li>
+      <li>Ardından kısa bir anket gelecektir. Adınız veya e-postanız sorulmaz; anket yanıtları anonimdir ve yalnızca bilimsel amaçla kullanılır.</li>
+      <li>Katılım gönüllüdür; istediğiniz an pencereyi kapatarak çalışmayı bırakabilirsiniz.</li>
+      <li>18 yaşından büyük olmanız gerekir.</li>
+    </ul>
+    <label class="check"><input type="checkbox" id="consent-ok"> Yukarıdaki bilgileri okudum, 18 yaşından büyüğüm ve çalışmaya gönüllü olarak katılmayı kabul ediyorum.</label>
+    <button class="main" id="btn-start" disabled>Başla</button>
+  </section>
+
+  <!-- 2. Kayıt formu -->
+  <section id="s-form" class="card hidden">
+    <h1>Hesap oluştur</h1>
+    <p class="muted">KampüsKitap'a ücretsiz kayıt olun, kitaplarınızı satın veya yenilerini bulun.</p>
+    <div class="sample">
+      <b>Lütfen kendi bilgilerinizi girmeyin.</b> Aşağıdaki örnek bilgileri kullanın:<br>
+      Ad Soyad: <code>Deniz Yılmaz</code> · E-posta: <code>deniz.yilmaz@ornek.com</code> · Parola: <code>Kitap2026!</code>
+    </div>
+    <form id="reg" novalidate autocomplete="off">
+      <label class="f" for="f-name">Ad Soyad</label>
+      <input type="text" id="f-name" autocomplete="off">
+      <label class="f" for="f-mail">E-posta</label>
+      <input type="email" id="f-mail" autocomplete="off">
+      <label class="f" for="f-pass">Parola</label>
+      <input type="password" id="f-pass" autocomplete="new-password">
+      <label class="f" for="f-dept">Bölüm</label>
+      <select id="f-dept">
+        <option value="">Seçiniz</option>
+        <option>Mühendislik</option>
+        <option>Fen-Edebiyat</option>
+        <option>İktisadi ve İdari Bilimler</option>
+        <option>Eğitim</option>
+        <option>Sağlık Bilimleri</option>
+        <option>Diğer</option>
+      </select>
+      <label class="check"><input type="checkbox" id="f-terms"> Kullanım koşullarını okudum ve kabul ediyorum.</label>
+      <div class="hv idle" id="hv" role="status" aria-live="polite">
+        <div class="hv-left">
+          <div class="hv-icon" aria-hidden="true">
+            <div class="hv-spin"></div>
+            <svg class="hv-ok" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="#1f8a4c"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span id="hv-text">Bekleniyor…</span>
+        </div>
+        <div class="hv-right" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="#4a7bd6"/><path d="M8.5 12.2l2.4 2.4 4.6-4.9" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <b>İnsan</b><span>Doğrulaması</span>
+        </div>
+      </div>
+      <div class="err" id="f-err" role="alert"></div>
+      <button class="main" type="submit" id="btn-reg">Kayıt Ol</button>
+    </form>
+  </section>
+
+  <!-- 4. Sonuç: durum bildirimi + bilgi kutusu -->
+  <section id="s-result" class="card hidden">
+    <div class="status" role="status">
+      <div class="tick" aria-hidden="true">✓</div>
+      <div><b>Otomatik insan doğrulaması tamamlandı.</b><br>Kaydınız alındı.</div>
+    </div>
+
+    <div class="infobox" id="box-1">
+      <h2>Bu doğrulama nasıl çalışır?</h2>
+      <p>Bu site, formu bir insanın mı yoksa otomatik bir yazılımın (bot) mı doldurduğunu tahmin etmek için arka planda otomatik bir doğrulama kullanır. Bunun için sayfadaki fare ve klavye hareketleriniz, sayfada geçirdiğiniz süre ve tarayıcınızın teknik bilgileri (tarayıcı türü, ekran boyutu, dil ayarı) değerlendirilir. Forma yazdığınız ad ve e-posta bu değerlendirmede kullanılmaz; kameranıza, mikrofonunuza ya da dosyalarınıza erişilmez. Doğrulama kimliğinizi kanıtlamaz ve parolanın ya da iki adımlı doğrulamanın yerine geçmez; sonucu kesin değil, bir tahmindir. Toplanan bilgiler yalnızca bu doğrulama için kullanılır ve 30 gün sonra silinir.</p>
+    </div>
+
+    <div class="infobox" id="box-2">
+      <h2>Kayıt sonrasında neler olur?</h2>
+      <p>Kaydınız tamamlandıktan sonra hesabınız hemen kullanıma açılır ve ana sayfaya yönlendirilirsiniz. Ana sayfada en yeni ikinci el kitap ilanlarını görebilir, beğendiğiniz ilanları favorilerinize ekleyebilirsiniz. Kendi kitaplarınızı satmak isterseniz "İlan Oluştur" düğmesiyle fotoğraf, fiyat ve kısa bir açıklama ekleyerek ilan verebilirsiniz. Satıcılarla site içi mesajlaşma üzerinden iletişim kurabilir, teslimat için kampüste bir buluşma noktası belirleyebilirsiniz. Profil sayfanızdan bölüm bilginizi güncelleyebilir, ilan bildirimlerini açıp kapatabilir ve hesabınızın görünen adını değiştirebilirsiniz. İlanlarınız 60 gün boyunca yayında kalır; süre dolmadan önce size bir hatırlatma gösterilir ve ilanı tek tıkla yenileyebilirsiniz.</p>
+    </div>
+
+    <button class="main" id="btn-next" disabled>Devam</button>
+    <div class="wait muted" id="wait" aria-live="polite"></div>
+  </section>
+
+  <!-- 5. Anket -->
+  <section id="s-survey" class="card hidden">
+    <div class="progress"><div id="prog"></div></div>
+    <div class="step-label" id="step-label"></div>
+    <div id="step-body"></div>
+    <div class="err" id="s-err" role="alert"></div>
+    <button class="main" id="btn-step">Devam</button>
+  </section>
+
+  <!-- 6. Teşekkür -->
+  <section id="s-thanks" class="card hidden">
+    <h1>Katıldığınız için teşekkürler!</h1>
+    <p>Yanıtlarınız kaydedildi. Bu çalışmada, web sitelerinin arka planda çalışan doğrulama sistemlerini kullanıcıların nasıl anladığını inceledik.</p>
+    <p><b>Lütfen çalışmanın içeriğini henüz katılmamış kişilerle paylaşmayın.</b> Bu pencereyi kapatabilirsiniz.</p>
+    <div class="testbox hidden" id="testbox"></div>
+  </section>
+
+  <!-- 7. Gönderim hatası -->
+  <section id="s-fail" class="card hidden">
+    <h1>Yanıtlar gönderilemedi</h1>
+    <p>İnternet bağlantınızda bir sorun olabilir. Bağlantınızı kontrol edip tekrar deneyin.</p>
+    <button class="main" id="btn-retry">Tekrar dene</button>
+  </section>
+
+  <!-- 8. Daha önce tamamlanmış -->
+  <section id="s-done" class="card hidden">
+    <h1>Bu çalışmayı zaten tamamladınız</h1>
+    <p>Katılımınız için teşekkür ederiz. Her kişi çalışmaya yalnızca bir kez katılabilir.</p>
+  </section>
+
+</main>
+
+<footer>Bu site bir üniversite araştırması için hazırlanmış kurgusal bir demodur. Gerçek bir hesap oluşturulmaz.</footer>
+
+<script>
+/* =====================================================================
+   AYAR: google-form-olustur.gs çalıştırılınca günlükte çıkan satır buraya yapıştırılır.
+   Boş bırakılırsa site TEST MODUNDA çalışır: yanıtlar gönderilmez, sonunda ekranda gösterilir.
+   ===================================================================== */
+const FIELDS = {"POST_URL":"https://docs.google.com/forms/d/e/1FAIpQLSc02H2slNP8rVexoc4vBd07ZiV1SibqqX5afynHw2DDTPCaDg/formResponse","ENTRIES":{"surum":"entry.2040292482","pid":"entry.1807947883","kosul":"entry.177788057","sure_bilgi":"entry.489395360","sure_anket":"entry.612645108","A1":"entry.403424056","B1":"entry.314932953","B2":"entry.1754106631","B3":"entry.1084310502","B4":"entry.761032439","B5":"entry.839549329","B6":"entry.1403777550","B7":"entry.283606236","B10":"entry.1796687171","b_sira":"entry.1166543355","C":"entry.1435966432","D1_1":"entry.1257775750","D1_2":"entry.786798751","D1_3":"entry.1069356911","D2_1":"entry.363962246","D2_2":"entry.1356325165","D2_3":"entry.1239103798","DK":"entry.1930946041","D3_1":"entry.556331891","D4_1":"entry.834497611","D5_1":"entry.571818592","D5_2":"entry.1361643805","E1":"entry.999245411","F1":"entry.1161992585","F2":"entry.904957199","F3":"entry.1929468122","F4":"entry.1102099724","F5":"entry.2074689458"}};
+
+const SURUM = "v2";
+const MIN_READ_SECONDS = 10;
+const HV_MS = 2200;      // doğrulama kutusunun "Doğrulanıyor…" süresi
+const SUBMIT_MS = 900;   // "Kaydınız oluşturuluyor…" süresi
+const STORE_KEY = "kk_study_v2";
+
+/* ---------------- Anket içeriği (deney-materyalleri.md ile aynı) ---------------- */
+const B_ITEMS = [
+  ["B1",  "Site, bu doğrulamadan geçen bir kullanıcının 18 yaşından büyük olduğunu bilir."],
+  ["B2",  "Biri çalınmış parolanızla hesabınıza girmeye çalışırsa, bu doğrulama tek başına bunu engeller."],
+  ["B3",  "Kötü niyetli bir insan da bu doğrulamadan geçebilir."],
+  ["B4",  "Bu doğrulama, forma yazdığınız e-posta adresinin size ait olduğunu kontrol eder."],
+  ["B5",  "Bu doğrulamadan geçmiş olmanız, bu sitenin dolandırıcılık sitesi olmadığını gösterir."],
+  ["B6",  "Gelişmiş bir bot programı bu doğrulamadan hiçbir zaman geçemez."],
+  ["B7",  "Nadiren de olsa gerçek bir insan bu doğrulamada bot sanılabilir."],
+  ["B10", "Aynı kişi farklı bir cihaz veya tarayıcıdan kayıt olsaydı, doğrulama sonucu farklı çıkabilirdi."]
+];
+const B_OPTS = ["Doğru", "Yanlış", "Emin değilim"];
+
+const C_OPTS = [
+  ["fare",     "Fare ve klavye hareketleriniz"],
+  ["sure",     "Sayfada geçirdiğiniz süre"],
+  ["tarayici", "Tarayıcınızın ve cihazınızın teknik bilgileri"],
+  ["ad_eposta","Forma yazdığınız ad ve e-posta"],
+  ["kamera",   "Kamera veya mikrofonunuz"],
+  ["dosya",    "Bilgisayarınızdaki dosyalar"]
+];
+
+const D_ITEMS = [
+  ["D1_1", "Bu doğrulama sırasında hakkımda gereğinden fazla bilgi toplandığını düşünüyorum."],
+  ["D2_1", "Bu doğrulama siteyi otomatik yazılımlara (botlara) karşı korur."],
+  ["D1_2", "Bu doğrulamada kullanılan bilgilerin başka amaçlarla kullanılabileceğinden endişe duyuyorum."],
+  ["D2_2", "Bu doğrulama sayesinde hesabım daha güvende olur."],
+  ["D1_3", "Bu doğrulama mahremiyetime saygılıdır."],
+  ["DK",   "Dikkatle okuduğunuzu göstermek için bu satırda 2'yi seçin."],
+  ["D2_3", "Bu doğrulamanın güvenilir çalıştığını düşünüyorum."],
+  ["D3_1", "Bu doğrulamanın nasıl çalıştığını anladım."],
+  ["D4_1", "Doğrulama süreci beni rahatsız etmedi."],
+  ["D5_1", "Kayıttan sonra gösterilen bilgi kutusu gereğinden uzundu."],
+  ["D5_2", "Bilgi kutusunu dikkatlice okudum."]
+];
+
+const E_OPTS = ["Doğrulamanın nasıl çalıştığı", "Sitenin kayıt sonrası işleyişi", "Hatırlamıyorum"];
+
+const F_SELECTS = [
+  ["F1", "Yaşınız", ["18–20", "21–23", "24–29", "30–39", "40 ve üzeri"]],
+  ["F2", "Cinsiyetiniz", ["Kadın", "Erkek", "Belirtmek istemiyorum"]],
+  ["F3", "Bölümünüz veya çalıştığınız alan", ["Bilgisayar / yazılım mühendisliği", "Diğer mühendislik", "Fen bilimleri",
+          "Sosyal / beşeri bilimler", "İktisadi ve idari bilimler", "Sağlık bilimleri", "Eğitim", "Diğer"]]
+];
+const F_BUTTONS = [
+  ["F4", "Bilgisayar, yazılım veya bilgi güvenliği alanında eğitim aldınız mı ya da bu alanda çalıştınız mı?", ["Evet", "Hayır"]],
+  ["F5", "Bu çalışmadan önce, bazı sitelerin kullanıcıları fark ettirmeden \"insan mı, bot mu\" diye değerlendirdiğini biliyor muydunuz?", ["Evet", "Hayır", "Emin değilim"]]
+];
+
+/* ---------------- Yardımcılar ---------------- */
+function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; } }
+function save(obj) { try { localStorage.setItem(STORE_KEY, JSON.stringify(obj)); } catch (e) {} }
+function randInt(n) {
+  try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+  catch (e) { return Math.floor(Math.random() * n); }
+}
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = randInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function makePid() { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < 6; i++) s += c[randInt(c.length)]; return s; }
+function esc(s) { return String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
+const $ = (id) => document.getElementById(id);
+function show(id) {
+  for (const s of document.querySelectorAll("main > section")) s.classList.add("hidden");
+  $(id).classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- Durum ve koşul ataması ---------------- */
+const params = new URLSearchParams(location.search);
+let state = load();
+if (params.has("reset")) state = {};
+if (params.get("k") === "1" || params.get("k") === "2") state.cond = params.get("k");   // test ve gerekirse dengeleme için
+if (!state.cond) state.cond = String(randInt(2) + 1);                                    // 1 = açıklama, 2 = kontrol
+if (!state.pid) state.pid = makePid();
+save(state);
+
+const answers = {};
+let readSeconds = null, surveyStart = 0;
+const bOrder = shuffle(B_ITEMS);
+
+/* ---------------- Akış: onam → form → kontrol → bilgi kutusu ---------------- */
+if (state.done) show("s-done"); else show("s-consent");
+
+$("consent-ok").addEventListener("change", (e) => { $("btn-start").disabled = !e.target.checked; });
+$("btn-start").addEventListener("click", () => { show("s-form"); $("f-name").focus(); });
+
+/* Doğrulama kutusu: kullanıcı forma ilk dokunduğunda kendiliğinden "doğrular" (kullanıcıdan bir işlem istemez).
+   Gerçek bir doğrulama yapılmaz ve hiçbir veri toplanmaz; yalnızca görsel bir simülasyondur. */
+let hvState = "idle", hvWaiters = [];
+function hvStart() {
+  if (hvState !== "idle") return;
+  hvState = "running";
+  $("hv").classList.remove("idle");
+  $("hv-text").textContent = "Doğrulanıyor…";
+  setTimeout(() => {
+    hvState = "done";
+    $("hv").classList.add("done");
+    $("hv-text").textContent = "Başarılı!";
+    hvWaiters.forEach(f => f()); hvWaiters = [];
+  }, HV_MS);
+}
+function hvReady() { return new Promise(r => { if (hvState === "done") r(); else { hvWaiters.push(r); hvStart(); } }); }
+$("reg").addEventListener("focusin", hvStart);
+$("reg").addEventListener("pointerdown", hvStart);
+
+$("reg").addEventListener("input", () => { $("f-err").textContent = ""; });
+$("reg").addEventListener("change", () => { $("f-err").textContent = ""; });
+$("reg").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("f-name").value.trim(), mail = $("f-mail").value.trim(), pass = $("f-pass").value, dept = $("f-dept").value;
+  let msg = "";
+  if (!name || !mail || !pass || !dept) msg = "Lütfen tüm alanları doldurun.";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) msg = "Lütfen geçerli bir e-posta adresi girin (örnek: deniz.yilmaz@ornek.com).";
+  else if (!$("f-terms").checked) msg = "Devam etmek için kullanım koşullarını kabul edin.";
+  $("f-err").textContent = msg;
+  if (msg) return;
+  const btn = $("btn-reg");
+  btn.disabled = true;
+  btn.textContent = "Kaydınız oluşturuluyor…";
+  hvReady().then(() => setTimeout(() => {
+    $("reg").reset();                    // kayıt formuna yazılanlar hiçbir yere gönderilmez ve saklanmaz
+    showResult();
+  }, SUBMIT_MS));
+});
+
+let shownAt = 0;
+function showResult() {
+  $("box-1").classList.toggle("hidden", state.cond !== "1");
+  $("box-2").classList.toggle("hidden", state.cond !== "2");
+  show("s-result");
+  shownAt = Date.now();
+  let left = MIN_READ_SECONDS;
+  const msg = () => { $("wait").textContent = "Devam düğmesi " + left + " saniye sonra etkinleşecek."; };
+  msg();
+  const t = setInterval(() => {
+    left--;
+    if (left <= 0) {
+      clearInterval(t);
+      $("btn-next").disabled = false;
+      $("wait").textContent = "Hazır olduğunuzda kısa ankete geçmek için Devam'a basın. Bu sayfaya geri dönemeyeceksiniz.";
+    } else msg();
+  }, 1000);
+}
+
+$("btn-next").addEventListener("click", () => {
+  readSeconds = Math.round((Date.now() - shownAt) / 1000);
+  history.pushState(null, "", location.href);   // tarayıcının geri tuşu bilgi kutusuna dönmesin
+  surveyStart = Date.now();
+  show("s-survey");
+  renderStep(0);
+});
+window.addEventListener("popstate", () => { if (!$("s-survey").classList.contains("hidden")) history.pushState(null, "", location.href); });
+
+/* ---------------- Anket adımları ---------------- */
+function radioGroup(name, opts, cls) {
+  return '<div class="opts ' + (cls || "") + '" role="radiogroup">' + opts.map((o, i) => {
+    const v = Array.isArray(o) ? o[0] : o, l = Array.isArray(o) ? o[1] : o;
+    return '<label><input type="radio" name="' + name + '" value="' + esc(v) + '"><span>' + esc(l) + '</span></label>';
+  }).join("") + "</div>";
+}
+
+const STEPS = [
+  { // A
+    html: () =>
+      '<h2>Sizin görüşünüz</h2>' +
+      '<p class="muted">Formu gönderdiğinizde ekranda "Otomatik insan doğrulaması tamamlandı" yazısını gördünüz.</p>' +
+      '<div class="q"><div class="qt">Sizce bu doğrulama nasıl çalıştı? Neyi kontrol etmiş olabilir?</div>' +
+      '<textarea id="A1" maxlength="600" placeholder="İsteğe bağlı. Bir cümle yeterli."></textarea></div>',
+    collect: () => { answers.A1 = $("A1").value.trim(); return []; }
+  },
+  { // B
+    html: () =>
+      '<h2>İfadeler</h2>' +
+      '<p class="muted">Aşağıdaki ifadeler, az önce karşılaştığınız doğrulama hakkındadır. Her biri için bir seçenek işaretleyin.</p>' +
+      bOrder.map(([k, t]) => '<div class="q" data-k="' + k + '"><div class="qt">' + esc(t) + '</div>' + radioGroup(k, B_OPTS) + '</div>').join(""),
+    collect: () => {
+      const miss = [];
+      B_ITEMS.forEach(([k]) => { const c = document.querySelector('input[name="' + k + '"]:checked'); if (c) answers[k] = c.value; else miss.push(k); });
+      answers.b_sira = bOrder.map(x => x[0]).join(",");
+      return miss;
+    }
+  },
+  { // C
+    html: () =>
+      '<h2>Kullanılan bilgiler</h2>' +
+      '<div class="q"><div class="qt">Sizce bu doğrulama hangi bilgileri kullandı? Doğru olduğunu düşündüklerinizin hepsini işaretleyin.</div>' +
+      '<div class="cbx">' + C_OPTS.map(([v, l]) => '<label><input type="checkbox" name="C" value="' + v + '"> ' + esc(l) + '</label>').join("") +
+      '<label><input type="checkbox" name="C" value="bilmiyorum" id="C-none"> Bilmiyorum / fikrim yok</label></div></div>',
+    after: () => {
+      const none = $("C-none"), others = [...document.querySelectorAll('input[name="C"]')].filter(i => i !== none);
+      none.addEventListener("change", () => { if (none.checked) others.forEach(o => o.checked = false); });
+      others.forEach(o => o.addEventListener("change", () => { if (o.checked) none.checked = false; }));
+    },
+    collect: () => {
+      const v = [...document.querySelectorAll('input[name="C"]:checked')].map(i => i.value);
+      answers.C = v.join(",");
+      return v.length ? [] : ["C"];
+    }
+  },
+  { // D
+    html: () =>
+      '<h2>Görüşleriniz</h2>' +
+      '<p class="muted">Az önce karşılaştığınız doğrulamayı düşünerek her ifadeye ne kadar katıldığınızı seçin.</p>' +
+      '<div class="scale-legend"><span>1 = Kesinlikle katılmıyorum</span><span>5 = Kesinlikle katılıyorum</span></div>' +
+      D_ITEMS.map(([k, t]) => '<div class="q likert" data-k="' + k + '"><div class="qt">' + esc(t) + '</div>' + radioGroup(k, ["1", "2", "3", "4", "5"]) + '</div>').join(""),
+    collect: () => {
+      const miss = [];
+      D_ITEMS.forEach(([k]) => { const c = document.querySelector('input[name="' + k + '"]:checked'); if (c) answers[k] = c.value; else miss.push(k); });
+      return miss;
+    }
+  },
+  { // E + F
+    html: () =>
+      '<h2>Son birkaç soru</h2>' +
+      '<div class="q" data-k="E1"><div class="qt">Kayıttan sonra ekranda gösterilen bilgi kutusu ne hakkındaydı?</div>' + radioGroup("E1", E_OPTS) + '</div>' +
+      F_SELECTS.map(([k, t, o]) => '<div class="q" data-k="' + k + '"><label class="qt" for="' + k + '">' + esc(t) + '</label><select id="' + k + '"><option value="">Seçiniz</option>' +
+        o.map(x => '<option>' + esc(x) + '</option>').join("") + '</select></div>').join("") +
+      F_BUTTONS.map(([k, t, o]) => '<div class="q" data-k="' + k + '"><div class="qt">' + esc(t) + '</div>' + radioGroup(k, o) + '</div>').join(""),
+    collect: () => {
+      const miss = [];
+      ["E1", ...F_BUTTONS.map(x => x[0])].forEach(k => { const c = document.querySelector('input[name="' + k + '"]:checked'); if (c) answers[k] = c.value; else miss.push(k); });
+      F_SELECTS.forEach(([k]) => { const v = $(k).value; if (v) answers[k] = v; else miss.push(k); });
+      return miss;
+    }
+  }
+];
+
+let stepIdx = 0;
+function renderStep(i) {
+  stepIdx = i;
+  $("step-body").innerHTML = STEPS[i].html();
+  if (STEPS[i].after) STEPS[i].after();
+  $("prog").style.width = Math.round((i / STEPS.length) * 100) + "%";
+  $("step-label").textContent = "Adım " + (i + 1) + " / " + STEPS.length;
+  $("btn-step").textContent = i === STEPS.length - 1 ? "Gönder" : "Devam";
+  $("btn-step").disabled = false;
+  $("s-err").textContent = "";
+  document.querySelectorAll("#step-body .q").forEach(q => q.addEventListener("change", () => q.classList.remove("missing")));
+  window.scrollTo(0, 0);
+}
+
+$("btn-step").addEventListener("click", () => {
+  const miss = STEPS[stepIdx].collect();
+  document.querySelectorAll("#step-body .q").forEach(q => q.classList.toggle("missing", miss.includes(q.dataset.k)));
+  if (miss.length) {
+    $("s-err").textContent = stepIdx === 2 ? "Lütfen en az bir seçenek işaretleyin (emin değilseniz \"Bilmiyorum\")." : "Lütfen kırmızı ile gösterilen soruları yanıtlayın.";
+    const first = document.querySelector("#step-body .q.missing"); if (first) first.scrollIntoView({ block: "center" });
+    return;
+  }
+  if (stepIdx < STEPS.length - 1) renderStep(stepIdx + 1);
+  else submitAll();
+});
+
+/* ---------------- Gönderim ---------------- */
+function payload() {
+  return Object.assign({
+    surum: SURUM, pid: state.pid, kosul: state.cond,
+    sure_bilgi: String(readSeconds), sure_anket: String(Math.round((Date.now() - surveyStart) / 1000))
+  }, answers);
+}
+
+async function submitAll() {
+  const data = payload();
+  $("btn-step").disabled = true;
+  $("btn-step").textContent = "Gönderiliyor…";
+  if (!FIELDS.POST_URL) {
+    state.done = true; save(state);
+    show("s-thanks");
+    const box = $("testbox"); box.classList.remove("hidden");
+    box.textContent = "TEST MODU (yanıtlar gönderilmedi). Gönderilecek veri:\n" + JSON.stringify(data, null, 1) + "\n\nYeniden denemek için adrese ?reset ekleyin.";
+    return;
+  }
+  const body = new URLSearchParams();
+  for (const [k, v] of Object.entries(data)) if (FIELDS.ENTRIES[k] && v !== undefined) body.append(FIELDS.ENTRIES[k], v);
+  try {
+    await fetch(FIELDS.POST_URL, { method: "POST", mode: "no-cors", body });
+    state.done = true; save(state);
+    show("s-thanks");
+  } catch (e) {
+    show("s-fail");
+  }
+}
+$("btn-retry").addEventListener("click", () => { show("s-survey"); submitAll(); });
+</script>
+</body>
+</html>
