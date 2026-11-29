@@ -88,6 +88,11 @@
   .wait { text-align: center; margin-top: 10px; }
   .consent ul { padding-left: 20px; margin: 0 0 12px; }
   .consent li { margin-bottom: 6px; }
+  .consent ul.facts { list-style: none; padding: 0; margin: 14px 0; }
+  .consent ul.facts li { padding: 9px 12px; margin-bottom: 8px; background: var(--info-bg); border-radius: 8px; }
+  .more { margin: 4px 0 6px; font-size: 14px; color: var(--muted); }
+  .more summary { cursor: pointer; color: var(--brand); font-weight: 600; padding: 4px 0; }
+  .more ul { margin-top: 6px; }
   footer { max-width: 760px; margin: 0 auto; padding: 0 16px 24px; color: var(--muted); font-size: 13px; text-align: center; }
   .testbox { margin-top: 16px; padding: 12px; border: 1px dashed var(--err); border-radius: 8px; font-family: Consolas, monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
 
@@ -127,16 +132,24 @@
 
   <!-- 1. Bilgilendirme ve onam -->
   <section id="s-consent" class="card consent">
-    <h1>Araştırmaya hoş geldiniz</h1>
-    <p>Bu çalışma, web sitelerindeki bir kullanıcı arayüzü hakkındaki görüşlerinizi öğrenmek amacıyla yürütülen bir üniversite araştırmasıdır. Yaklaşık <b>5 dakika</b> sürer.</p>
-    <ul>
-      <li><b>KampüsKitap kurgusal bir sitedir.</b> Gerçek bir hesap oluşturulmaz; ekrandaki işlemler araştırma için hazırlanmış bir simülasyondur.</li>
-      <li>Kayıt formunda <b>kendi bilgilerinizi girmeyeceksiniz</b>; size örnek bilgiler verilecektir. Kayıt formuna yazdıklarınız hiçbir yere gönderilmez.</li>
-      <li>Ardından kısa bir anket gelecektir. Adınız veya e-postanız sorulmaz; anket yanıtları anonimdir ve yalnızca bilimsel amaçla kullanılır.</li>
-      <li>Katılım gönüllüdür; istediğiniz an pencereyi kapatarak çalışmayı bırakabilirsiniz.</li>
-      <li>18 yaşından büyük olmanız gerekir.</li>
+    <h1>Kısa bir araştırma</h1>
+    <p class="muted">Bir üniversite araştırması için web sitesi kullanımına dair görüşlerinizi soruyoruz.</p>
+    <ul class="facts">
+      <li><b>5 dakika</b> sürer.</li>
+      <li><b>Kurgusal</b> bir siteye <b>örnek bilgilerle</b> kayıt olacaksınız. Kendi bilgilerinizi girmeyin.</li>
+      <li><b>Anonimdir.</b> Adınız veya e-postanız sorulmaz.</li>
+      <li><b>Gönüllüdür.</b> İstediğiniz an bırakabilirsiniz.</li>
     </ul>
-    <label class="check"><input type="checkbox" id="consent-ok"> Yukarıdaki bilgileri okudum, 18 yaşından büyüğüm ve çalışmaya gönüllü olarak katılmayı kabul ediyorum.</label>
+    <details class="more">
+      <summary>Ayrıntılı bilgi</summary>
+      <ul>
+        <li>KampüsKitap kurgusal bir sitedir. Gerçek bir hesap oluşturulmaz; ekrandaki işlemler araştırma için hazırlanmış bir simülasyondur.</li>
+        <li>Kayıt formuna yazdıklarınız hiçbir yere gönderilmez ve saklanmaz.</li>
+        <li>Kayıttan sonra kısa bir anket gelir. Anket yanıtları anonimdir ve yalnızca bilimsel amaçla kullanılır.</li>
+        <li>Katılım gönüllüdür; istediğiniz an pencereyi kapatarak çalışmayı bırakabilirsiniz. Katılmak için 18 yaşından büyük olmanız gerekir.</li>
+      </ul>
+    </details>
+    <label class="check"><input type="checkbox" id="consent-ok"> 18 yaşından büyüğüm ve katılmayı kabul ediyorum.</label>
     <button class="main" id="btn-start" disabled>Başla</button>
   </section>
 
